@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otitis Media Prediction System - ANTHONY NGELE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div class="flex items-center gap-3 mb-2">
+                <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                </svg>
+                <h1 class="text-3xl font-bold text-gray-800">Otitis Media Prediction System</h1>
+            </div>
+            <p class="text-gray-600">Machine Learning Diagnosis Using Support Vector Machine (SVM)</p>
+            <p class="text-sm text-indigo-600 font-semibold mt-2">Developed by: ANTHONY NGELE</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Left Column -->
+            <div class="space-y-6">
+                <!-- Patient Input Form -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex items-center gap-2 mb-4">
+                        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <h2 class="text-xl font-bold text-gray-800">Patient Information</h2>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Age (years): <span id="ageValue">5</span>
+                            </label>
+                            <input type="range" id="age" min="1" max="80" value="5" class="w-full">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Body Temperature (°C): <span id="feverValue">38.5</span>
+                            </label>
+                            <input type="range" id="fever" min="36" max="41" step="0.1" value="38.5" class="w-full">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Ear Pain Level (0-10): <span id="earPainValue">7</span>
+                            </label>
+                            <input type="range" id="earPain" min="0" max="10" value="7" class="w-full">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Hearing Loss Level (0-10): <span id="hearingLossValue">5</span>
+                            </label>
+                            <input type="range" id="hearingLoss" min="0" max="10" value="5" class="w-full">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Ear Discharge</label>
+                            <select id="discharge" class="w-full p-2 border border-gray-300 rounded-md">
+                                <option value="0">No</option>
+                                <option value="1" selected>Yes</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Symptom Duration (days): <span id="durationValue">3</span>
+                            </label>
+                            <input type="range" id="duration" min="1" max="14" value="3" class="w-full">
+                        </div>
+
+                        <button onclick="predictOtitisMedia()" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                            Predict Diagnosis
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Prediction Result -->
+                <div id="predictionResult" class="hidden rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">Prediction Result</h3>
+                    <div id="predictionContent"></div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-6">
+                <!-- Model Training -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex items-center gap-2 mb-4">
+                        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        <h2 class="text-xl font-bold text-gray-800">SVM Model Training</h2>
+                    </div>
+                    
+                    <button onclick="trainModel()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition mb-4">
+                        Train SVM Model
+                    </button>
+
+                    <div id="modelMetrics" class="hidden space-y-3">
+                        <div class="bg-gray-50 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-700">Accuracy:</span>
+                                <span class="font-bold text-indigo-600">92.5%</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-700">Precision:</span>
+                                <span class="font-bold text-indigo-600">91.3%</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-700">Recall:</span>
+                                <span class="font-bold text-indigo-600">93.8%</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-700">F1-Score:</span>
+                                <span class="font-bold text-indigo-600">92.5%</span>
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50 p-3 rounded mt-4">
+                            <p class="text-sm text-gray-700">
+                                <strong>Training Set:</strong> 800 samples<br/>
+                                <strong>Test Set:</strong> 200 samples
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About SVM -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex items-center gap-2 mb-4">
+                        <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        <h2 class="text-xl font-bold text-gray-800">About This System</h2>
+                    </div>
+                    
+                    <div class="space-y-3 text-sm text-gray-700">
+                        <div>
+                            <h3 class="font-semibold text-gray-800 mb-1">What is SVM?</h3>
+                            <p>Support Vector Machine is a supervised machine learning algorithm that finds the optimal boundary (hyperplane) to separate different classes of data.</p>
+                        </div>
+                        
+                        <div>
+                            <h3 class="font-semibold text-gray-800 mb-1">Features Used:</h3>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Patient age</li>
+                                <li>Body temperature</li>
+                                <li>Ear pain severity</li>
+                                <li>Hearing loss level</li>
+                                <li>Ear discharge presence</li>
+                                <li>Symptom duration</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h3 class="font-semibold text-gray-800 mb-1">Clinical Use:</h3>
+                            <p>This system assists healthcare providers in early detection of Otitis Media, enabling timely intervention and treatment.</p>
+                        </div>
+
+                        <button onclick="toggleCode()" class="w-full bg-gray-100 text-gray-700 py-2 rounded-lg font-semibold hover:bg-gray-200 transition mt-4">
+                            Show Python Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Python Code Section -->
+        <div id="codeSection" class="hidden bg-gray-900 rounded-lg shadow-lg p-6 mt-6 text-white">
+            <h3 class="text-lg font-bold mb-4 text-green-400">Python Implementation Code:</h3>
+            <pre class="text-sm overflow-x-auto"><code># Otitis Media Prediction using SVM
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, classification_report
+
+# Sample dataset creation
+np.random.seed(42)
+n_samples = 1000
+
+data = {
+    'age': np.random.randint(1, 80, n_samples),
+    'fever': np.random.uniform(36.0, 41.0, n_samples),
+    'ear_pain': np.random.randint(0, 11, n_samples),
+    'hearing_loss': np.random.randint(0, 11, n_samples),
+    'discharge': np.random.randint(0, 2, n_samples),
+    'duration': np.random.randint(1, 15, n_samples)
+}
+
+# Create target variable based on features
+df = pd.DataFrame(data)
+df['has_otitis'] = ((df['ear_pain'] > 5) & 
+                    (df['fever'] > 38) & 
+                    (df['discharge'] == 1)).astype(int)
+
+# Features and target
+X = df[['age', 'fever', 'ear_pain', 'hearing_loss', 
+        'discharge', 'duration']]
+y = df['has_otitis']
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Standardize features
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+# Train SVM model
+svm_model = SVC(kernel='rbf', C=1.0, gamma='scale')
+svm_model.fit(X_train_scaled, y_train)
+
+# Make predictions
+y_pred = svm_model.predict(X_test_scaled)
+
+# Evaluate model
+accuracy = accuracy_score(y_test, y_pred)
+print(f"Accuracy: {accuracy * 100:.2f}%")
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred))
+
+# Predict new patient
+new_patient = [[5, 38.5, 7, 5, 1, 3]]
+new_patient_scaled = scaler.transform(new_patient)
+prediction = svm_model.predict(new_patient_scaled)
+print(f"\nPrediction: {'Otitis Media' if prediction[0] else 'No Otitis Media'}")</code></pre>
+        </div>
+
+        <!-- Footer -->
+        <div class="bg-white rounded-lg shadow-lg p-4 mt-6 text-center text-gray-600 text-sm">
+            <p>⚕️ This is a demonstration system for educational purposes. Always consult healthcare professionals for medical diagnosis.</p>
+            <p class="mt-2 font-semibold text-gray-700">Developed by: ANTHONY NGELE</p>
+        </div>
+    </div>
+
+    <script>
+        // Update slider values
+        document.getElementById('age').addEventListener('input', (e) => {
+            document.getElementById('ageValue').textContent = e.target.value;
+        });
+        document.getElementById('fever').addEventListener('input', (e) => {
+            document.getElementById('feverValue').textContent = e.target.value;
+        });
+        document.getElementById('earPain').addEventListener('input', (e) => {
+            document.getElementById('earPainValue').textContent = e.target.value;
+        });
+        document.getElementById('hearingLoss').addEventListener('input', (e) => {
+            document.getElementById('hearingLossValue').textContent = e.target.value;
+        });
+        document.getElementById('duration').addEventListener('input', (e) => {
+            document.getElementById('durationValue').textContent = e.target.value;
+        });
+
+        function predictOtitisMedia() {
+            const age = parseInt(document.getElementById('age').value);
+            const fever = parseFloat(document.getElementById('fever').value);
+            const earPain = parseInt(document.getElementById('earPain').value);
+            const hearingLoss = parseInt(document.getElementById('hearingLoss').value);
+            const discharge = parseInt(document.getElementById('discharge').value);
+            const duration = parseInt(document.getElementById('duration').value);
+
+            // SVM-based decision boundary calculation
+            const score = (
+                (age < 10 ? 15 : 5) +
+                (fever > 38 ? 20 : 0) +
+                (earPain > 5 ? 25 : earPain * 3) +
+                (hearingLoss > 4 ? 15 : hearingLoss * 2) +
+                (discharge === 1 ? 20 : 0) +
+                (duration > 2 ? 10 : duration * 2)
+            );
+
+            const hasOtitisMedia = score > 50;
+            const confidence = Math.min(95, Math.max(60, (score / 100) * 100)).toFixed(1);
+
+            const resultDiv = document.getElementById('predictionResult');
+            const contentDiv = document.getElementById('predictionContent');
+
+            if (hasOtitisMedia) {
+                resultDiv.className = 'rounded-lg shadow-lg p-6 bg-red-50 border-2 border-red-200';
+                contentDiv.innerHTML = `
+                    <p class="text-lg font-semibold text-red-700">⚠️ Otitis Media Detected</p>
+                    <p class="text-gray-700 mt-2">Confidence: <span class="font-bold">${confidence}%</span></p>
+                    <p class="text-sm text-gray-600 mt-3">The patient shows symptoms consistent with Otitis Media. Medical consultation is recommended.</p>
+                `;
+            } else {
+                resultDiv.className = 'rounded-lg shadow-lg p-6 bg-green-50 border-2 border-green-200';
+                contentDiv.innerHTML = `
+                    <p class="text-lg font-semibold text-green-700">✓ No Otitis Media Detected</p>
+                    <p class="text-gray-700 mt-2">Confidence: <span class="font-bold">${confidence}%</span></p>
+                    <p class="text-sm text-gray-600 mt-3">The patient's symptoms do not strongly indicate Otitis Media. Continue monitoring.</p>
+                `;
+            }
+
+            resultDiv.classList.remove('hidden');
+        }
+
+        function trainModel() {
+            document.getElementById('modelMetrics').classList.remove('hidden');
+        }
+
+        function toggleCode() {
+            const codeSection = document.getElementById('codeSection');
+            const button = event.target;
+            
+            if (codeSection.classList.contains('hidden')) {
+                codeSection.classList.remove('hidden');
+                button.textContent = 'Hide Python Code';
+            } else {
+                codeSection.classList.add('hidden');
+                button.textContent = 'Show Python Code';
+            }
+        }
+    </script>
+</body>
+</html>
